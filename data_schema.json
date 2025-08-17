@@ -1,0 +1,125 @@
+{
+  "models": {
+    "User": {
+      "description": "Represents a user of the platform.",
+      "fields": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Primary key for the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User's email address, used for login."
+        },
+        "password_hash": {
+          "type": "string",
+          "description": "Hashed password for the user."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the user account was created."
+        }
+      },
+      "required": ["id", "email", "password_hash", "created_at"]
+    },
+    "EmailList": {
+      "description": "Represents a list of email subscribers.",
+      "fields": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Primary key for the email list."
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Foreign key linking to the User who owns this list."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the email list."
+        },
+        "subscribers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "email": { "type": "string", "format": "email" },
+              "subscribed_at": { "type": "string", "format": "date-time" }
+            },
+            "required": ["email", "subscribed_at"]
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the list was created."
+        }
+      },
+      "required": ["id", "user_id", "name", "created_at"]
+    },
+    "Campaign": {
+      "description": "Represents an email campaign.",
+      "fields": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Primary key for the campaign."
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Foreign key linking to the User who owns this campaign."
+        },
+        "list_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Foreign key linking to the EmailList this campaign targets."
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject line of the email campaign."
+        },
+        "body_content": {
+          "type": "string",
+          "description": "The HTML content of the email body."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "scheduled", "sending", "sent", "failed"],
+          "description": "The current status of the campaign."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the campaign was created."
+        },
+        "scheduled_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Timestamp for when the campaign is scheduled to be sent."
+        },
+        "sent_at": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true,
+          "description": "Timestamp when the campaign was actually sent."
+        },
+        "analytics": {
+          "type": "object",
+          "properties": {
+            "total_recipients": { "type": "integer", "default": 0 },
+            "opens": { "type": "integer", "default": 0 },
+            "clicks": { "type": "integer", "default": 0 }
+          },
+          "description": "Performance metrics for the campaign."
+        }
+      },
+      "required": ["id", "user_id", "list_id", "subject", "body_content", "status", "created_at"]
+    }
+  }
+}

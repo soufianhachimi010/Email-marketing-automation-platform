@@ -1,0 +1,29 @@
+{
+  "design": {
+    "colorPalette": {
+      "primary": {
+        "value": "#2563EB",
+        "description": "The main brand color for buttons, links, and highlights."
+      },
+      "text": {
+        "value": "#4B5563",
+        "description": "The primary color for body text and secondary headings."
+      },
+      "background": {
+        "value": "#FFFFFF",
+        "description": "The standard background color for pages and components."
+      },
+      "border": {
+        "value": "#D1D5DB",
+        "description": "The color for borders and dividers."
+      }
+    },
+    "fonts": {
+      "primary": {
+        "family": "Inter",
+        "variants": ["Regular", "SemiBold", "Bold"],
+        "description": "The main font for all text, chosen for its readability."
+      }
+    }
+  }
+}
