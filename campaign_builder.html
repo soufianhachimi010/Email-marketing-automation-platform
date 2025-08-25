@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Builder - Email Marketing Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563EB',
+                        'text-primary': '#4B5563',
+                        'text-secondary': '#6B7280',
+                        'border-primary': '#D1D5DB',
+                        'bg-primary': '#FFFFFF',
+                        'bg-secondary': '#F9FAFB',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg-secondary font-sans">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-bg-primary border-r border-border-primary">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-primary">CampaignFlow</h1>
+            </div>
+            <nav class="mt-6">
+                <a href="dashboard.html" class="block py-2.5 px-6 text-text-primary hover:bg-gray-50">Dashboard</a>
+                <a href="campaign_builder.html" class="block py-2.5 px-6 bg-blue-50 text-primary font-semibold">Campaigns</a>
+                <a href="list_management.html" class="block py-2.5 px-6 text-text-primary hover:bg-gray-50">Lists</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-10 overflow-y-auto">
+            <div class="flex justify-between items-center">
+                <h2 class="text-3xl font-bold text-gray-800">Create a New Campaign</h2>
+                <button id="save-campaign-btn" type="submit" form="campaign-form" class="bg-primary text-white font-semibold py-2 px-4 rounded-lg hover:bg-blue-700 transition">
+                    Save Campaign
+                </button>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column: Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-bg-primary p-6 rounded-lg border border-border-primary">
+                        <form id="campaign-form" class="space-y-6">
+                            <div>
+                                <label for="campaign-subject" class="block text-sm font-medium text-text-primary">Email Subject</label>
+                                <input type="text" id="campaign-subject" name="subject" class="mt-1 block w-full px-3 py-2 border border-border-primary rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary" placeholder="e.g., 'Exciting Updates for You'" required>
+                            </div>
+                            <div>
+                                <label for="email-list" class="block text-sm font-medium text-text-primary">Select Email List</label>
+                                <select id="email-list" name="list_id" class="mt-1 block w-full px-3 py-2 border border-border-primary rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary bg-white" required>
+                                    <!-- Options will be populated by JS -->
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Email Editor Placeholder -->
+                    <div class="mt-8 bg-bg-primary p-6 rounded-lg border border-border-primary">
+                        <h3 class="text-lg font-semibold text-text-primary">Email Content</h3>
+                        <textarea id="campaign-body" name="body_content" rows="10" class="mt-2 block w-full px-3 py-2 border border-border-primary rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary" placeholder="Type your email content here. HTML is supported." required></textarea>
+                    </div>
+                </div>
+
+                <!-- Right Column: Checklist/Tips -->
+                <div class="lg:col-span-1">
+                    <div class="bg-bg-primary p-6 rounded-lg border border-border-primary">
+                        <h3 class="text-lg font-semibold text-text-primary">Campaign Checklist</h3>
+                        <ul class="mt-4 space-y-3 text-sm text-text-secondary">
+                            <li class="flex items-center">
+                                <svg class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Catchy subject line
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Compelling content
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Clear call-to-action (CTA)
+                            </li>
+                             <li class="flex items-center">
+                                <svg class="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Test before sending
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const API_BASE_URL = 'http://localhost:8000';
+
+            const campaignForm = document.getElementById('campaign-form');
+            const emailListSelect = document.getElementById('email-list');
+            const saveCampaignBtn = document.getElementById('save-campaign-btn');
+
+            // --- Fetch and populate email lists ---
+            async function populateEmailLists() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/lists`);
+                    if (!response.ok) throw new Error('Failed to fetch lists');
+                    const lists = await response.json();
+
+                    emailListSelect.innerHTML = '<option value="" disabled selected>Select a list...</option>';
+                    if (lists.length === 0) {
+                        emailListSelect.innerHTML = '<option value="" disabled>No lists found. Please create one first.</option>';
+                        return;
+                    }
+
+                    lists.forEach(list => {
+                        const option = `<option value="${list.id}">${list.name} (${list.subscribers.length} subscribers)</option>`;
+                        emailListSelect.innerHTML += option;
+                    });
+
+                } catch (error) {
+                    console.error('Error populating email lists:', error);
+                    emailListSelect.innerHTML = '<option value="" disabled>Error loading lists</option>';
+                }
+            }
+
+            // --- Handle form submission ---
+            campaignForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                saveCampaignBtn.disabled = true;
+                saveCampaignBtn.textContent = 'Saving...';
+
+                const formData = new FormData(campaignForm);
+                const campaignData = {
+                    subject: formData.get('subject'),
+                    body_content: formData.get('body_content'),
+                    list_id: formData.get('list_id')
+                };
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/campaigns`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(campaignData)
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.detail || 'Failed to create campaign');
+                    }
+
+                    alert('Campaign saved successfully!');
+                    window.location.href = 'dashboard.html'; // Redirect to dashboard
+
+                } catch (error) {
+                    console.error('Error saving campaign:', error);
+                    alert(`Error: ${error.message}`);
+                    saveCampaignBtn.disabled = false;
+                    saveCampaignBtn.textContent = 'Save Campaign';
+                }
+            });
+
+            // Initial population
+            populateEmailLists();
+        });
+    </script>
+</body>
+</html>
